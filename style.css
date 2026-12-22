@@ -1,0 +1,212 @@
+:root {
+  --night: #0d0d0d;
+  --panel: 38;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--night);
+  color: #cfc7bd;
+}
+
+body {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ---- bouquet ---- */
+
+#stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+#stage.held { cursor: grabbing; }
+.with-panel #stage { height: calc((100 - var(--panel)) * 1%); }
+
+#view {
+  display: block;
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#fallback {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.plain {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+[hidden] { display: none !important; }
+
+#title, #message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 24px;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+#title {
+  top: calc(env(safe-area-inset-top) + 14px);
+  font: 13px/1.4 var(--mono);
+  color: #9b9189;
+}
+
+#message {
+  bottom: calc(env(safe-area-inset-bottom) + 10px);
+  max-height: 42%;
+  overflow: hidden;
+  font: 17px/1.4 var(--mono);
+  color: #f3d9d3;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.4s ease, transform 1.4s ease;
+}
+
+.with-panel #message { bottom: 10px; }
+
+#message.shown { opacity: 1; transform: none; }
+
+/* ---- code panel ---- */
+
+#panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--panel) * 1%);
+  overflow: hidden;
+  padding: 0 calc(env(safe-area-inset-right) + 10px)
+    calc(env(safe-area-inset-bottom) + 14px)
+    calc(env(safe-area-inset-left) + 10px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font: 11px/1.55 var(--mono);
+  color: #7d7a76;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 34%);
+  mask-image: linear-gradient(transparent, #000 34%);
+}
+
+.line {
+  display: flex;
+  white-space: pre;
+  height: 1.55em;
+}
+
+.line i {
+  flex: none;
+  width: 3ch;
+  margin-right: 1.5ch;
+  text-align: right;
+  font-style: normal;
+  color: #45423f;
+}
+
+.line b {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 400;
+  -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, #000 90%, transparent);
+}
+
+.k { color: #a77f94; }
+.s { color: #9c9a6f; }
+.n { color: #b08d6a; }
+.c { color: #5c5a57; }
+.f { color: #8496a3; }
+
+.cursor {
+  display: inline-block;
+  width: 1ch;
+  height: 1.15em;
+  vertical-align: text-bottom;
+  background: #b9aaa2;
+  animation: blink 1.06s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---- wide screens: bouquet left, code right ---- */
+
+@media (min-width: 820px) and (min-aspect-ratio: 1/1),
+  (orientation: landscape) and (max-height: 520px) {
+  .with-panel #stage { height: 100%; right: 38%; }
+  #panel {
+    left: 62%;
+    top: 0;
+    height: 100%;
+    font-size: 13px;
+    padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+    padding-left: 0;
+  }
+  #message, .with-panel #message {
+    bottom: calc(env(safe-area-inset-bottom) + 24px);
+    font-size: 20px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  #panel { font-size: 10px; padding-bottom: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor { animation: none; }
+  #message { transition: none; transform: none; }
+}

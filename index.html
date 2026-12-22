@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Алтанзул цэцгийн баглаа</title>
+  <meta name="description" content="Тэмдэгтээс өөрөө угсрагддаг 3D алтанзул цэцгийн баглаа.">
+  <meta name="theme-color" content="#0d0d0d">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Алтанзул цэцгийн баглаа">
+  <meta property="og:description" content="Тэмдэгтээс өөрөө угсрагддаг 3D алтанзул цэцгийн баглаа.">
+  <meta property="og:image" content="./assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="modulepreload" href="./src/main.js">
+  <link rel="modulepreload" href="./src/config.js">
+  <link rel="modulepreload" href="./src/bouquet.js">
+  <link rel="modulepreload" href="./src/renderer.js">
+</head>
+<body>
+  <main id="app">
+    <section id="stage">
+      <canvas id="view" role="img" aria-label="Ягаан алтанзул цэцгийн баглаа"></canvas>
+      <img id="fallback" alt="Ягаан алтанзул цэцгийн баглаа" hidden>
+      <p id="title" hidden></p>
+      <p id="message" hidden></p>
+    </section>
+    <section id="panel" aria-hidden="true" hidden>
+      <div id="code"></div>
+    </section>
+  </main>
+  <noscript>
+    <img class="plain" src="./assets/fallback.png" alt="Ягаан алтанзул цэцгийн баглаа">
+  </noscript>
+  <script type="module" src="./src/main.js"></script>
+  <script>
+    // Safety net for old browsers that cannot run the modules at all.
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (window.started) return;
+        var image = document.getElementById('fallback');
+        image.src = './assets/fallback.png';
+        image.hidden = false;
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
