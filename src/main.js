@@ -303,7 +303,7 @@ function watchSpeed(gap) {
     renderer.quality /= 0.8;
     pace.done = true;
     layout();
-  } else if (mean > limit && renderer.quality > 0.55) {
+  } else if (mean > limit && renderer.quality > 0.42) {
     pace.before = mean;
     pace.skip = 10;
     renderer.quality *= 0.8;
@@ -326,7 +326,7 @@ function layout() {
     : title.offsetTop + title.offsetHeight;
   renderer.pad.bottom = message.hidden ? 0
     : box.height - message.offsetTop + 6;
-  const dpr = clamp(window.devicePixelRatio || 1, 1, 2);
+  const dpr = clamp(window.devicePixelRatio || 1, 1, 3);
   renderer.resize(box.width, box.height, dpr);
   render();
 }

@@ -169,7 +169,7 @@ class Sculptor {
         mul(f.x, cos(u * TAU) * r),
         mul(f.z, -sin(u * TAU) * r),
       ));
-    }, { nu: 6, closed: true, material: MATERIAL.stem, ...o });
+    }, { nu: 8, closed: true, material: MATERIAL.stem, ...o });
   }
 }
 
@@ -213,7 +213,7 @@ function petal(s, head, k, inner, look, rand) {
       add(mul(f.x, px), mul(f.z, pz)),
     ));
   }, {
-    nu: 10, nv: 12, cu: 5, cv: 4,
+    nu: 16, nv: 18, cu: 4, cv: 6,
     group: 'tulip', material: MATERIAL.petal,
     color: (u01, v) => {
       const u = u01 * 2 - 1;
@@ -374,7 +374,7 @@ function wrapping(s) {
       return conePoint(a, v * rim(a), o.lift + u * 0.025, o.k);
     };
     s.surface(shape, {
-      nu: 150, nv: 24, cu: 6, cv: 4,
+      nu: 210, nv: 30, cu: 7, cv: 5,
       group: 'cone', material: MATERIAL.paper,
       color: (u01, v) => {
         const u = u01 * 2 - 1;
@@ -398,7 +398,7 @@ function wrapping(s) {
           + 0.025 * t;
         return conePoint(a, y, o.lift + sign * 0.025 + puff, o.k);
       }, {
-        nu: 10, nv: 24, cu: 5, cv: 4,
+        nu: 14, nv: 30, cu: 7, cv: 5,
         group: 'cone', material: MATERIAL.paper,
         color: (u, v) => mix3(warm, tissue, smooth(-0.3, 0.45, v)),
       });
@@ -417,7 +417,7 @@ function wrapping(s) {
 
   // the skirt flares out again below the ribbon
   s.surface((u, v) => skirtPoint(-u * TAU, v), {
-    nu: 168, nv: 15, cu: 7, cv: 5, closed: true,
+    nu: 240, nv: 20, cu: 10, cv: 5, closed: true,
     group: 'skirt', material: MATERIAL.paper,
     color: (u, v) => {
       const ridge = 0.5 + 0.5 * skirtWave(-u * TAU);
@@ -469,7 +469,7 @@ function ribbon(s) {
         0.03 + 0.13 * full - 0.11 * round + h * 0.96,
         0.31 + 0.13 * round + 0.04 * full - h * 0.25,
       ];
-    }, { ...look, nu: 6, nv: 36, cu: 6, cv: 9 });
+    }, { ...look, nu: 10, nv: 56, cu: 5, cv: 14 });
 
     // long tail with an angled end
     s.surface((u, v) => {
@@ -487,7 +487,7 @@ function ribbon(s) {
           - 0.1 * t,
         max(cos(a) * r, 0.3) + h * 0.12 * sin(t * 7 + side),
       ];
-    }, { ...look, nu: 5, nv: 24, cu: 5, cv: 6 });
+    }, { ...look, nu: 8, nv: 40, cu: 8, cv: 10 });
   }
 
   // the knot itself
@@ -517,7 +517,7 @@ function loosePetals(s, look, rand) {
         0.5 * size * (u * u + (v - 0.4) ** 2),
       ];
     }, {
-      nu: 4, nv: 5, group: 'drift', material: MATERIAL.petal,
+      nu: 8, nv: 10, group: 'drift', material: MATERIAL.petal,
       color: (u, v) => mix3(look.deep, look.pale, 0.3 + v * 0.6),
     });
   }

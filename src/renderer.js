@@ -82,6 +82,7 @@ float place(out vec3 p, out vec3 n) {
 const SCENE_VS = `${COMMON}${PLACE}
 uniform mat4 uView;
 uniform mat4 uLight;
+uniform vec3 uKey;
 centroid out vec3 vPos;
 centroid out vec3 vNor;
 centroid out vec3 vCol;
@@ -99,7 +100,9 @@ void main() {
   vUv = aInfo.xy;
   vMat = int(aInfo.z + 0.5);
   vAo = mix(aAo, vec2(1.0), min(1.0, vFly * 2.0));
-  vShadow = uLight * vec4(p, 1.0);
+  // step off the surface so it does not shade itself
+  float lit = dot(n, uKey) < 0.0 ? -1.0 : 1.0;
+  vShadow = uLight * vec4(p + n * lit * 0.03, 1.0);
   gl_Position = uView * vec4(p, 1.0);
 }`;
 
@@ -124,7 +127,7 @@ float shade(vec3 n) {
   float sum = 0.0;
   for (int j = -1; j <= 1; j++)
     for (int i = -1; i <= 1; i++)
-      sum += texture(uShadow, s + vec3(vec2(i, j) * px * 1.7, 0.0));
+      sum += texture(uShadow, s + vec3(vec2(i, j) * px * 2.4, 0.0));
   return sum / 9.0;
 }
 
@@ -141,7 +144,8 @@ void main() {
     float u = vUv.x * 2.0 - 1.0;
     float vein = sin(u * 21.0 / (0.45 + 0.75 * vUv.y));
     float fade = smoothstep(0.12, 0.4, vUv.y);
-    col *= 1.0 + 0.075 * vein * fade;
+    float fine = sin(u * 58.0 / (0.45 + 0.75 * vUv.y) + vUv.y * 5.0);
+    col *= 1.0 + (0.06 * vein + 0.035 * fine) * fade;
     col *= 1.0 - 0.14 * exp(-u * u * 90.0) * fade;
     wrap = 0.35; thin = 0.6; gloss = 0.08;
   } else if (vMat == 1) {
@@ -211,6 +215,8 @@ uniform vec3 uPetal;
 out vec4 outColor;
 
 const vec3 NIGHT = vec3(13.0 / 255.0);
+const float SPARK = 3.0;    // size of one sparkle, in tiles
+const float CELL = 16.0;    // at most one sparkle per cell
 const float GLYPH_COUNT = ${GLYPHS.length}.0;
 
 float hash(vec2 p) {
@@ -261,21 +267,22 @@ void main() {
   } else {
     vec3 back = vec3(0.27, 0.17, 0.10) * beams(p) * uBeams;
     // soft glow around the bouquet, also one value per tile
-    vec4 halo = textureLod(uScene, uv, 4.2);
+    vec4 halo = textureLod(uScene, uv,
+      4.2 + log2(min(uGrid.x / 130.0, uGrid.y / 150.0)));
     back += halo.rgb * halo.rgb * 0.16;
     c = NIGHT + back * edge * mix(0.80, 1.9, ink);
 
     // twinkling + * . characters
-    vec2 cell = floor(tile / 9.0);
+    vec2 cell = floor(tile / CELL);
     float k = hash(cell + 3.7);
     float t = uClock * (0.22 + 0.2 * k) + k * 17.0;
     float turn = floor(t);
-    vec2 spot = floor(vec2(hash(cell + turn), hash(cell - turn)) * 7.0);
-    vec2 in2 = tile - cell * 9.0 - spot;
+    vec2 spot = floor(vec2(hash(cell + turn), hash(cell - turn)) * (CELL - SPARK));
+    vec2 in2 = tile - cell * CELL - spot;
     if (hash(cell * 1.7 + turn) < 0.30 && in2.x >= 0.0 && in2.y >= 0.0
-        && in2.x < 2.0 && in2.y < 2.0) {
+        && in2.x < SPARK && in2.y < SPARK) {
       float kind = floor(hash(cell + turn * 3.1) * 3.0);
-      vec2 q = (in2 + local) * 0.5;
+      vec2 q = (in2 + local) / SPARK;
       float on = texture(uSparks, vec2((kind + q.x) / 3.0, q.y)).a;
       float pulse = sin(fract(t) * 3.14159);
       pulse *= pulse;
@@ -456,7 +463,7 @@ export class Renderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 256, rows, 0,
       gl.RGBA, gl.FLOAT, texels);
 
-    this.shadowSize = 1024;
+    this.shadowSize = 2048;
     this.shadowMap = this.texture(gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24,
       this.shadowSize, this.shadowSize, 0,
@@ -529,8 +536,8 @@ export class Renderer {
     this.canvas.height = height;
 
     // whole-pixel tiles keep every glyph crisp
-    const fit = Math.min(width / 130, height / 172) / this.quality;
-    const tw = Math.max(4, Math.round(fit));
+    const fit = Math.min(width / 290, height / 384) / this.quality;
+    const tw = Math.max(dpr < 1.5 ? 3 : 4, Math.floor(fit));
     const th = Math.round(tw * 1.17);
     this.tile = [tw, th];
     this.grid = [Math.ceil(width / tw), Math.ceil(height / th)];
@@ -560,7 +567,7 @@ export class Renderer {
       gl.TEXTURE_2D, this.sceneMap, 0);
 
     this.atlas(this.glyphMap, GLYPHS, tw, th, 0.98);
-    this.atlas(this.sparkMap, SPARKS, tw * 2, th * 2, 1.0);
+    this.atlas(this.sparkMap, SPARKS, tw * 3, th * 3, 1.0);
 
     // Fit the bouquet, leaving room for the texts if there are any.
     const top = this.pad.top / cssHeight;

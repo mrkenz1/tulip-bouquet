@@ -16,5 +16,5 @@ export const CONFIG = {
   FLOWER_COLOR: 'soft pink',
 
   // Show the self-typing source code panel.
-  SHOW_CODE_PANEL: true,
+  SHOW_CODE_PANEL: false,
 };
