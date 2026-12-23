@@ -18,7 +18,6 @@
       flex-direction: column;
       align-items: center;
       background: #fff;
-      color: #1a1716;
       break-inside: avoid;
     }
     .bouquet {
@@ -35,11 +34,7 @@
       object-fit: cover;
     }
     /* the QR keeps its own white border */
-    .code { display: block; width: 50mm; height: 50mm; margin-top: 3mm; }
-    p {
-      margin-top: 1mm;
-      font: 14pt/1.3 "Times New Roman", Times, "Noto Serif", serif;
-    }
+    .code { display: block; width: 60mm; height: 60mm; margin-top: 3.75mm; }
     @media screen {
       body { min-height: 100vh; display: grid; place-items: center; background: #2a2725; }
     }
@@ -52,7 +47,6 @@
   <main class="card">
     <div class="bouquet"><img src="../assets/card.jpg" alt="Цэцгийн баглаа"></div>
     <img class="code" src="./qr.svg" alt="Баглааг нээх QR код">
-    <p>Утсаараа уншуулаарай</p>
   </main>
 </body>
 </html>

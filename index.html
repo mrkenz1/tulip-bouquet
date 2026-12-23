@@ -11,10 +11,6 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
-  <link rel="modulepreload" href="./src/main.js">
-  <link rel="modulepreload" href="./src/config.js">
-  <link rel="modulepreload" href="./src/renderer.js">
-  <link rel="modulepreload" href="./src/decor.js">
   <link rel="preload" href="./assets/flowers.webp" as="image" type="image/webp">
 </head>
 <body>
@@ -33,17 +29,27 @@
   <noscript>
     <img class="plain" src="./assets/fallback.jpg" alt="Сарнай, лили, намрын цэцэгсийн баглаа">
   </noscript>
-  <script type="module" src="./src/main.js"></script>
   <script>
-    // Safety net for old browsers that cannot run the modules at all.
+    function showStill() {
+      var image = document.getElementById('fallback');
+      image.src = './assets/fallback.jpg';
+      image.hidden = false;
+    }
+    // Safety net for old browsers that cannot run modules at all.
     window.addEventListener('load', function () {
       setTimeout(function () {
-        if (window.started) return;
-        var image = document.getElementById('fallback');
-        image.src = './assets/fallback.jpg';
-        image.hidden = false;
+        if (!window.modern) showStill();
       }, 1500);
     });
+  </script>
+  <script type="module">
+    window.modern = true;
+    // GitHub Pages lets phones keep files for 10 minutes. Ask for newer ones
+    // first, so a changed text or colour shows up on the next visit.
+    const files = ['config', 'main', 'renderer', 'decor'];
+    Promise.allSettled(files.map((name) => fetch(`./src/${name}.js`, { cache: 'no-cache' })))
+      .then(() => import('./src/main.js'))
+      .catch(showStill);
   </script>
 </body>
 </html>

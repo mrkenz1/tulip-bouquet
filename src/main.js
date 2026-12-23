@@ -365,7 +365,6 @@ async function load() {
 
 async function start() {
   showTexts();
-  window.started = true;     // see the safety net in index.html
   if (calm.matches) time = FINISHED + 5;
   if (frozen) time = clock = Math.max(0, still);
   document.body.classList.toggle('frozen', frozen);
@@ -385,4 +384,4 @@ async function start() {
   play();
 }
 
-start();
+start().catch(showFallback);
