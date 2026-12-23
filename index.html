@@ -3,35 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Алтанзул цэцгийн баглаа</title>
-  <meta name="description" content="Тэмдэгтээс өөрөө угсрагддаг 3D алтанзул цэцгийн баглаа.">
-  <meta name="theme-color" content="#0d0d0d">
+  <title>Мөнх цэцэг</title>
+  <meta name="description" content="Хэзээ ч гандахгүй 3D цэцгийн баглаа.">
+  <meta name="theme-color" content="#060609">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Алтанзул цэцгийн баглаа">
-  <meta property="og:description" content="Тэмдэгтээс өөрөө угсрагддаг 3D алтанзул цэцгийн баглаа.">
-  <meta property="og:image" content="https://mrkenz1.github.io/tulip-bouquet/assets/og.png">
+  <meta property="og:title" content="Мөнх цэцэг">
+  <meta property="og:description" content="Хэзээ ч гандахгүй 3D цэцгийн баглаа.">
+  <meta property="og:image" content="https://mrkenz1.github.io/tulip-bouquet/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <link rel="modulepreload" href="./src/main.js">
   <link rel="modulepreload" href="./src/config.js">
-  <link rel="modulepreload" href="./src/bouquet.js">
   <link rel="modulepreload" href="./src/renderer.js">
+  <link rel="modulepreload" href="./src/decor.js">
+  <link rel="preload" href="./assets/flowers.webp" as="image" type="image/webp">
 </head>
 <body>
-  <main id="app">
-    <section id="stage">
-      <canvas id="view" role="img" aria-label="Ягаан алтанзул цэцгийн баглаа"></canvas>
-      <img id="fallback" alt="Ягаан алтанзул цэцгийн баглаа" hidden>
-      <p id="title" hidden></p>
-      <p id="message" hidden></p>
-    </section>
-    <section id="panel" aria-hidden="true" hidden>
-      <div id="code"></div>
-    </section>
+  <main id="stage" style="overflow: hidden">
+    <canvas id="view" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%" role="img" aria-label="Сарнай, лили, намрын цэцэгсийн баглаа"></canvas>
+    <img id="fallback" alt="Сарнай, лили, намрын цэцэгсийн баглаа" hidden>
+    <div id="poster">
+      <div id="notes" aria-hidden="true"></div>
+      <div id="heading">
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+    </div>
+    <p id="message" hidden></p>
   </main>
   <noscript>
-    <img class="plain" src="./assets/fallback.png" alt="Ягаан алтанзул цэцгийн баглаа">
+    <img class="plain" src="./assets/fallback.jpg" alt="Сарнай, лили, намрын цэцэгсийн баглаа">
   </noscript>
   <script type="module" src="./src/main.js"></script>
   <script>
@@ -40,7 +42,7 @@
       setTimeout(function () {
         if (window.started) return;
         var image = document.getElementById('fallback');
-        image.src = './assets/fallback.png';
+        image.src = './assets/fallback.jpg';
         image.hidden = false;
       }, 1500);
     });

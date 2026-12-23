@@ -1,7 +1,7 @@
 :root {
-  --night: #0d0d0d;
-  --panel: 38;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
+  --night: #060609;
+  --ink: #eceaf4;
+  --serif: "Times New Roman", Times, "Noto Serif", "Liberation Serif", serif;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -11,7 +11,7 @@ html, body {
   overflow: hidden;
   overscroll-behavior: none;
   background: var(--night);
-  color: #cfc7bd;
+  color: var(--ink);
 }
 
 body {
@@ -24,24 +24,14 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-#app {
+#stage {
+  --u: 80px;                 /* one world unit, set by main.js */
   position: absolute;
   top: 0;
-  right: 0;
-  bottom: 0;
   left: 0;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
-}
-
-/* ---- bouquet ---- */
-
-#stage {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -50,30 +40,17 @@ body {
 }
 
 #stage.held { cursor: grabbing; }
-.with-panel #stage { height: calc((100 - var(--panel)) * 1%); }
 
-#view {
+#view, #fallback {
   display: block;
   position: absolute;
   top: 0;
-  right: 0;
-  bottom: 0;
   left: 0;
   width: 100%;
   height: 100%;
 }
 
-#fallback {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
+#fallback { object-fit: contain; pointer-events: none; }
 
 .plain {
   position: fixed;
@@ -88,125 +65,133 @@ body {
 
 [hidden] { display: none !important; }
 
-#title, #message {
+/* a small quiet mark while the flowers are on their way */
+#stage::before {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font: 22px/1 var(--serif);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: wait 1.6s ease-in-out 0.4s infinite;
+}
+.ready #stage::before { display: none; }
+@keyframes wait { 50% { opacity: 0.7; } }
+
+/* ---- poster texts ---- */
+
+#poster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, calc(var(--u) * 7.4));
+  height: min(100%, calc(var(--u) * 9.9));
+  transform: translate(-50%, -50%);
+  font-family: var(--serif);
+  pointer-events: none;
+}
+
+#heading {
+  position: absolute;
+  right: calc(var(--u) * 0.24);
+  bottom: calc(var(--u) * 0.36 + var(--m, 0px) + env(safe-area-inset-bottom));
+  text-align: left;
+  opacity: 0;
+  transition: opacity 1.6s ease 0.8s;
+}
+
+#title {
+  font-size: calc(var(--u) * 0.55);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+#title span { display: block; }
+
+#subtitle {
+  margin-top: calc(var(--u) * 0.13);
+  font-size: max(10px, calc(var(--u) * 0.135));
+  letter-spacing: 0.14em;
+}
+
+#notes p {
+  position: absolute;
+  font-size: max(6.5px, calc(var(--u) * 0.075));
+  line-height: 1.75;
+  letter-spacing: 0.22em;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+#notes span { display: block; }
+#notes p::after {
+  content: "";
+  display: block;
+  width: 1.6em;
+  margin-top: 1em;
+  border-top: 1px solid currentColor;
+}
+
+#notes p:nth-child(1) { left: 4%; top: 1.8%; }
+#notes p:nth-child(2) { left: 4%; bottom: 3.2%; transition-delay: 0.6s; }
+#notes p:nth-child(n + 3) { display: none; }
+
+.frozen #poster * { transition: none; }
+#poster.shown #heading { opacity: 1; }
+#poster.shown #notes p { opacity: 0.72; }
+
+#message {
   position: absolute;
   left: 0;
   right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  max-height: 40%;
+  overflow: hidden;
   padding: 0 24px;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
-  pointer-events: none;
-}
-
-#title {
-  top: calc(env(safe-area-inset-top) + 14px);
-  font: 13px/1.4 var(--mono);
-  color: #9b9189;
-}
-
-#message {
-  bottom: calc(env(safe-area-inset-bottom) + 10px);
-  max-height: 42%;
-  overflow: hidden;
-  font: 17px/1.4 var(--mono);
-  color: #f3d9d3;
+  font: 18px/1.4 var(--serif);
+  text-shadow: 0 0 14px var(--night), 0 0 4px var(--night);
   opacity: 0;
   transform: translateY(6px);
   transition: opacity 1.4s ease, transform 1.4s ease;
+  pointer-events: none;
 }
-
-.with-panel #message { bottom: 10px; }
 
 #message.shown { opacity: 1; transform: none; }
 
-/* ---- code panel ---- */
-
-#panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: calc(var(--panel) * 1%);
-  overflow: hidden;
-  padding: 0 calc(env(safe-area-inset-right) + 10px)
-    calc(env(safe-area-inset-bottom) + 14px)
-    calc(env(safe-area-inset-left) + 10px);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  font: 11px/1.55 var(--mono);
-  color: #7d7a76;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(transparent, #000 34%);
-  mask-image: linear-gradient(transparent, #000 34%);
-}
-
-.line {
-  display: flex;
-  white-space: pre;
-  height: 1.55em;
-}
-
-.line i {
-  flex: none;
-  width: 3ch;
-  margin-right: 1.5ch;
-  text-align: right;
-  font-style: normal;
-  color: #45423f;
-}
-
-.line b {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 400;
-  -webkit-mask-image: linear-gradient(90deg, #000 90%, transparent);
-  mask-image: linear-gradient(90deg, #000 90%, transparent);
-}
-
-.k { color: #a77f94; }
-.s { color: #9c9a6f; }
-.n { color: #b08d6a; }
-.c { color: #5c5a57; }
-.f { color: #8496a3; }
-
-.cursor {
-  display: inline-block;
-  width: 1ch;
-  height: 1.15em;
-  vertical-align: text-bottom;
-  background: #b9aaa2;
-  animation: blink 1.06s steps(1) infinite;
-}
-
-@keyframes blink { 50% { opacity: 0; } }
-
-/* ---- wide screens: bouquet left, code right ---- */
-
-@media (min-width: 820px) and (min-aspect-ratio: 1/1),
-  (orientation: landscape) and (max-height: 520px) {
-  .with-panel #stage { height: 100%; right: 38%; }
-  #panel {
-    left: 62%;
-    top: 0;
-    height: 100%;
-    font-size: 13px;
-    padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
-    padding-left: 0;
-  }
-  #message, .with-panel #message {
-    bottom: calc(env(safe-area-inset-bottom) + 24px);
-    font-size: 20px;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 520px) {
-  #panel { font-size: 10px; padding-bottom: 14px; }
+/* wide screens: the title gets room of its own */
+@media (min-aspect-ratio: 1/1) {
+  #poster { width: min(94vw, calc(var(--u) * 12.5)); }
+  #title { font-size: calc(var(--u) * 1.15); }
+  #subtitle { font-size: max(11px, calc(var(--u) * 0.2)); }
+  #notes p { font-size: max(8px, calc(var(--u) * 0.1)); }
+  #notes p:nth-child(1) { left: auto; right: 4%; top: 5%; }
+  #notes p:nth-child(2) { left: 3%; bottom: 6%; }
+  #notes p:nth-child(3) { display: block; left: 3%; top: 26%; }
+  #notes p:nth-child(4) { display: block; left: 3%; top: 58%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor { animation: none; }
-  #message { transition: none; transform: none; }
+  #message, #heading, #notes p { transition: none; transform: none; }
+}
+
+/* the greeting takes the bottom line, so the note there makes room */
+.with-message #notes p:nth-child(2) { display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  #title { text-shadow: 0 0 0.3em var(--night), 0 0 0.1em var(--night); }
+  #notes p:nth-child(1)::after { display: none; }
+}
+
+/* small screens: no room for the notes */
+@media (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  #notes { display: none; }
+}
+
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) {
+  #notes p:nth-child(n + 3) { display: none; }
 }

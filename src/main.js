@@ -1,19 +1,17 @@
-// main.js - timeline, input, layout and the code panel.
+// main.js - loading, timeline, input and layout.
 
 import { CONFIG } from './config.js';
-import { growBouquet } from './bouquet.js';
 import { Renderer } from './renderer.js';
 
 const $ = (id) => document.getElementById(id);
-const app = $('app');
 const stage = $('stage');
 const canvas = $('view');
-const panel = $('panel');
 
 const FINISHED = 5;          // seconds until the bouquet is complete
 const MESSAGE_AT = 6;
-const SWAY = 25 * (Math.PI / 180);
+const SWAY = 6.5 * (Math.PI / 180);
 const SWAY_PERIOD = 9;
+const REACH = 0.26;          // how far a drag can turn the picture
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => {
@@ -31,9 +29,9 @@ const calm = { matches: motion.matches };
 
 const NAMED = {
   'soft pink': '#f08cab',
-  red: '#d8303f',
+  red: '#d8203a',
   peach: '#f5a27c',
-  yellow: '#f3c63c',
+  yellow: '#f0c23c',
   white: '#efe6df',
   lilac: '#c3a0e0',
   purple: '#8a4fb5',
@@ -48,153 +46,56 @@ function readColor(name) {
     .map((c) => c / 255);
 }
 
-// One colour becomes a deep centre and a pale, creamy edge.
-function petalLook(rgb) {
-  const linear = (c) => c.map((x) => clamp(x, 0, 1) ** 2.2);
-  const grey = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
-  const cream = [1, 0.94, 0.9];
+// The roses are photographed in soft pink. Another colour is reached by
+// turning the hue around the grey axis and changing how vivid it is.
+function roseLook(rgb) {
+  const polar = ([r, g, b]) => {
+    const x = r - (g + b) / 2;
+    const y = (g - b) * Math.sqrt(0.75);
+    return { angle: Math.atan2(y, x), vivid: Math.hypot(x, y), grey: (r + g + b) / 3 };
+  };
+  const from = polar(readColor('soft pink'));
+  const to = polar(rgb);
+  const angle = to.angle - from.angle;
+  const k = clamp(to.vivid / from.vivid, 0, 1.75);
+  const c = Math.cos(angle) * k;
+  const s = Math.sin(angle) * k;
+  // rows of: grey + (turned colour part)
+  const row = (i) => [0, 1, 2].map((j) => {
+    const same = i === j ? 1 : 0;
+    const side = [[0, -1, 1], [1, 0, -1], [-1, 1, 0]][i][j] / Math.sqrt(3);
+    return 1 / 3 + (same - 1 / 3) * c + side * s;
+  });
+  const m = [row(0), row(1), row(2)];
   return {
-    mid: linear(rgb),
-    deep: linear(rgb.map((x) => (grey + (x - grey) * 1.35) * 0.84)),
-    pale: linear(rgb.map((x, i) => x + (cream[i] - x) * 0.72)),
+    matrix: [0, 1, 2].flatMap((j) => [m[0][j], m[1][j], m[2][j]]),
+    gain: clamp((to.grey / from.grey) ** 0.8, 0.45, 1.25),
   };
 }
 
 // ---- texts ---------------------------------------------
 
 function showTexts() {
-  for (const [id, text] of [
-    ['title', CONFIG.TITLE],
-    ['message', CONFIG.MESSAGE],
-  ]) {
-    const value = String(text || '').trim();
-    $(id).textContent = value;
-    $(id).hidden = !value;
-  }
-}
-
-// ---- code panel ----------------------------------------
-
-const TOKEN = new RegExp([
-  '(\\/\\/.*)',
-  '(`[^`]*`|\'[^\']*\'|"[^"]*")',
-  '\\b(const|let|for|of|if|else|return|function|class|new|this'
-    + '|export|import|from|continue|constructor)\\b',
-  '\\b(0x[\\da-f]+|\\d+(?:\\.\\d+)?(?:e-?\\d+)?)\\b',
-  '([A-Za-z_$][\\w$]*)(?=\\()',
-].join('|'), 'g');
-const KINDS = ['', 'c', 's', 'k', 'n', 'f'];
-
-// Split one line into [text, kind] pieces.
-function tokens(line) {
-  const out = [];
-  let last = 0;
-  for (const m of line.matchAll(TOKEN)) {
-    if (m.index > last) out.push([line.slice(last, m.index), '']);
-    out.push([m[0], KINDS[m.findIndex((x, i) => i > 0 && x)]]);
-    last = m.index + m[0].length;
-  }
-  if (last < line.length) out.push([line.slice(last), '']);
-  return out;
-}
-
-class CodePanel {
-  constructor(root, source) {
-    this.root = root;
-    this.lines = source.replace(/\r/g, '').trimEnd().split('\n');
-    this.cursor = document.createElement('span');
-    this.cursor.className = 'cursor';
-    this.keep = 80;
-    this.restart();
-  }
-
-  restart() {
-    this.root.replaceChildren();
-    this.row = -1;
-    this.wait = 0.5;
-    this.nextLine();
-  }
-
-  nextLine() {
-    this.row++;
-    if (this.row >= this.lines.length) return;
-    const line = document.createElement('div');
-    line.className = 'line';
-    const number = document.createElement('i');
-    number.textContent = this.row + 1;
-    this.text = document.createElement('b');
-    this.text.append(this.cursor);
-    line.append(number, this.text);
-    this.root.append(line);
-    if (this.root.childElementCount > this.keep) {
-      this.root.firstElementChild.remove();
-    }
-    this.queue = tokens(this.lines[this.row]);
-    this.span = null;
-    this.left = '';
-  }
-
-  // Type one character. Returns the pause after it.
-  type() {
-    if (this.row >= this.lines.length) {
-      this.restart();
-      return 0;
-    }
-    if (!this.left) {
-      const piece = this.queue.shift();
-      if (!piece) {
-        const empty = !this.lines[this.row];
-        this.nextLine();
-        return this.row >= this.lines.length ? 6 : empty ? 0.02 : 0.045;
-      }
-      this.span = document.createElement('span');
-      this.span.className = piece[1];
-      this.text.insertBefore(this.span, this.cursor);
-      this.left = piece[0];
-      if (!this.left.trim()) {
-        this.span.textContent = this.left;
-        this.left = '';
-        return 0.004;
-      }
-    }
-    this.span.textContent += this.left[0];
-    this.left = this.left.slice(1);
-    return 0.005 + Math.random() * 0.007;
-  }
-
-  step(dt) {
-    this.wait -= dt;
-    for (let i = 0; this.wait <= 0 && i < 40; i++) this.wait += this.type();
-    if (this.wait < 0) this.wait = 0;
-  }
-
-  // Show a finished page without any typing.
-  fill(count) {
-    for (let guard = 0; this.row < count && guard < 1e5; guard++) {
-      this.type();
-    }
-  }
-}
-
-let code = null;
-
-async function openPanel() {
-  if (!CONFIG.SHOW_CODE_PANEL) return;
-  panel.hidden = false;
-  app.classList.add('with-panel');
-  try {
-    const reply = await fetch('./src/bouquet.js');
-    if (!reply.ok) throw new Error(`HTTP ${reply.status}`);
-    code = new CodePanel($('code'), await reply.text());
-    if (calm.matches) code.fill(60);
-    else if (frozen) code.fill(24);
-  } catch (error) {
-    // the bouquet is still fine without its source code
-    console.warn('Code panel is off:', error.message);
-    panel.hidden = true;
-    app.classList.remove('with-panel');
-    layout();
-  }
+  const lines = (root, list, tag) => {
+    root.replaceChildren(...list.map((text) => {
+      const line = document.createElement(tag);
+      line.textContent = text;
+      return line;
+    }));
+  };
+  const title = [].concat(CONFIG.TITLE || []).filter(Boolean);
+  lines($('title'), title, 'span');
+  $('subtitle').textContent = CONFIG.SUBTITLE || '';
+  $('heading').hidden = !title.length && !CONFIG.SUBTITLE;
+  const notes = [].concat(CONFIG.NOTES || []).slice(0, 4);
+  $('notes').replaceChildren(...notes.map((words) => {
+    const note = document.createElement('p');
+    lines(note, [].concat(words), 'span');
+    return note;
+  }));
+  $('message').textContent = CONFIG.MESSAGE || '';
+  $('message').hidden = !CONFIG.MESSAGE;
+  $('poster').classList.toggle('with-message', Boolean(CONFIG.MESSAGE));
 }
 
 // ---- timeline ------------------------------------------
@@ -202,8 +103,10 @@ async function openPanel() {
 let renderer = null;
 let time = 0;                // build clock, restarts on replay
 let clock = 0;               // never restarts
+let step = 0;
 let last = 0;
 let request = 0;
+let loaded = false;
 
 const drag = {
   id: null, x: 0, y: 0, moved: 0, yaw: 0, pitch: 0, speed: 0,
@@ -214,9 +117,23 @@ function pose() {
   const sway = calm.matches ? 0.12 : 1;
   const t = Math.max(0, time - FINISHED);
   const ramp = smooth(0, 3, t);
-  const yaw = -0.75 * settle
+  const yaw = -0.16 * settle
     + SWAY * sway * ramp * Math.sin((t / SWAY_PERIOD) * Math.PI * 2);
-  return { yaw: yaw + drag.yaw, pitch: drag.pitch };
+  const pitch = 0.05 * settle
+    + 0.022 * sway * ramp * Math.sin((t / SWAY_PERIOD) * Math.PI * 1.3);
+  return {
+    yaw: clamp(yaw + drag.yaw, -0.3, 0.3),
+    pitch: clamp(pitch + drag.pitch, -0.2, 0.2),
+  };
+}
+
+// Strong while building, later a short flicker every few seconds.
+function glitch() {
+  if (calm.matches) return 0;
+  const building = 0.55 * (1 - smooth(3.6, 5.2, time)) * smooth(0.4, 1, time);
+  if (!CONFIG.GLITCH || time < 7) return building;
+  const t = (time - 7) % 7.3;
+  return 0.8 * smooth(0, 0.05, t) * (1 - smooth(0.16, 0.42, t));
 }
 
 function render() {
@@ -225,29 +142,31 @@ function render() {
     ...pose(),
     time,
     clock,
+    dt: step,
+    glitch: glitch(),
+    sway: calm.matches ? 0.1 : 1,
     drift: calm.matches ? 0 : formed,
-    beams: formed,
-    twinkle: calm.matches ? 0.5 * formed : formed,
   });
 }
 
-// Independent of WebGL: the greeting also joins the still picture.
+// Independent of WebGL: the texts also join the still picture.
 function greet() {
   $('message').classList.toggle('shown', time >= MESSAGE_AT);
+  $('poster').classList.toggle('shown', time >= 2.6);
 }
 
 function advance(dt) {
   time += dt;
+  step = calm.matches ? 0 : dt;
   if (!calm.matches) clock += dt;
   if (drag.id === null) {
     // let go: coast a little, then ease back into the sway
     drag.speed *= Math.exp(-dt * 4);
-    drag.yaw += drag.speed * dt;
+    drag.yaw = clamp(drag.yaw + drag.speed * dt, -REACH, REACH);
     const pull = 1 - Math.exp(-dt * 1.5);
     drag.yaw -= drag.yaw * pull;
     drag.pitch -= drag.pitch * pull;
   }
-  if (code && !calm.matches) code.step(dt);
 }
 
 function frame(now) {
@@ -264,7 +183,7 @@ function frame(now) {
 
 function play() {
   cancelAnimationFrame(request);
-  if (document.hidden || frozen) return;
+  if (document.hidden || frozen || !loaded) return;
   last = performance.now();
   pace.skip = 20;
   request = requestAnimationFrame(frame);
@@ -281,7 +200,7 @@ const pace = {
   skip: 20, sum: 0, count: 0, before: 0, done: false, hitch: false,
 };
 
-// Too slow? Use fewer, larger tiles; undo it if that did not help.
+// Too slow? Draw fewer pixels; undo it if that did not help.
 function watchSpeed(gap) {
   if (pace.done) return;
   // a single long frame is a hitch, two in a row mean trouble
@@ -303,8 +222,9 @@ function watchSpeed(gap) {
     renderer.quality /= 0.8;
     pace.done = true;
     layout();
-  } else if (mean > limit && renderer.quality > 0.42) {
-    pace.before = mean;
+  } else if (mean > limit && renderer.quality > 0.45) {
+    // the build gets heavier as it goes on, so it is no fair reference
+    pace.before = time < FINISHED + 1 ? 0 : mean;
     pace.skip = 10;
     renderer.quality *= 0.8;
     layout();
@@ -317,18 +237,17 @@ function watchSpeed(gap) {
 
 function layout() {
   greet();
-  if (!renderer) return;
   const box = stage.getBoundingClientRect();
   if (box.width < 2 || box.height < 2) return;
-  const title = $('title');
-  const message = $('message');
-  renderer.pad.top = title.hidden ? 0
-    : title.offsetTop + title.offsetHeight;
-  renderer.pad.bottom = message.hidden ? 0
-    : box.height - message.offsetTop + 6;
   const dpr = clamp(window.devicePixelRatio || 1, 1, 3);
-  renderer.resize(box.width, box.height, dpr);
-  render();
+  const unit = renderer ? renderer.resize(box.width, box.height, dpr)
+    : Math.min(box.height / 9.9, box.width / 4.5);
+  // the texts are sized in the same units as the picture
+  stage.style.setProperty('--u', `${unit.toFixed(2)}px`);
+  const message = $('message');
+  const room = message.hidden ? 0 : message.offsetHeight + 20;
+  stage.style.setProperty('--m', `${room}px`);
+  if (renderer) render();
 }
 
 // ---- input ---------------------------------------------
@@ -356,19 +275,16 @@ function listen() {
     drag.y = e.clientY;
     drag.at = e.timeStamp;
     drag.moved += Math.abs(dx) + Math.abs(dy);
-    drag.yaw += dx * 0.009;
-    drag.pitch = clamp(drag.pitch + dy * 0.005, -0.4, 0.55);
+    drag.yaw = clamp(drag.yaw + dx * 0.0022, -REACH, REACH);
+    drag.pitch = clamp(drag.pitch + dy * 0.0016, -REACH * 0.7, REACH * 0.7);
     drag.speed = clamp(
-      drag.speed * 0.6 + ((dx * 0.009) / dt) * 0.4, -6, 6);
+      drag.speed * 0.6 + ((dx * 0.0022) / dt) * 0.4, -1.5, 1.5);
   });
   const release = (e) => {
     if (e.pointerId !== drag.id) return;
     drag.id = null;
     stage.classList.remove('held');
     if (e.timeStamp - drag.at > 80) drag.speed = 0;
-    // take the short way home after several full turns
-    const turn = Math.PI * 2;
-    drag.yaw -= Math.round(drag.yaw / turn) * turn;
     if (e.type !== 'pointerup' || drag.moved > 12) return;
     const near = Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 40;
     if (e.timeStamp - tap.at < 350 && near) {
@@ -391,7 +307,6 @@ function listen() {
   if (motion.addEventListener) {
     motion.addEventListener('change', (e) => {
       calm.matches = e.matches;
-      if (e.matches && code) code.fill(60);
       replay();
     });
   }
@@ -418,32 +333,56 @@ function listen() {
 
 function showFallback(error) {
   console.warn('Showing the still picture:', error.message);
-  canvas.hidden = true;
   const image = $('fallback');
-  image.src = './assets/fallback.png';
+  image.src = './assets/fallback.jpg';
   image.hidden = false;
+  canvas.hidden = true;
 }
 
 // ---- start ---------------------------------------------
 
-function start() {
+async function picture(url) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  // weak devices get a picture with half the detail
+  const small = navigator.deviceMemory && navigator.deviceMemory <= 2;
+  if (!small || !window.createImageBitmap) return image;
+  return createImageBitmap(image, {
+    resizeWidth: image.width >> 1, resizeHeight: image.height >> 1,
+    resizeQuality: 'high', premultiplyAlpha: 'premultiply',
+  }).catch(() => image);
+}
+
+async function load() {
+  const reply = await fetch('./assets/scene.json');
+  if (!reply.ok) throw new Error(`scene.json: HTTP ${reply.status}`);
+  const [scene, flowers, depth] = await Promise.all([
+    reply.json(), picture('./assets/flowers.webp'), picture('./assets/depth.webp'),
+  ]);
+  return { scene, flowers, depth };
+}
+
+async function start() {
   showTexts();
-  openPanel();
-  if (calm.matches) time = clock = FINISHED + 5;
-  if (frozen) time = clock = still;
-  const look = petalLook(readColor(CONFIG.FLOWER_COLOR));
+  window.started = true;     // see the safety net in index.html
+  if (calm.matches) time = FINISHED + 5;
+  if (frozen) time = clock = Math.max(0, still);
+  document.body.classList.toggle('frozen', frozen);
+  listen();
+  layout();
   try {
-    const bouquet = growBouquet(look);
-    renderer = new Renderer(canvas, bouquet,
-      look.pale.map((x) => x ** (1 / 2.2)));
+    // fail early, before anything is downloaded
+    if (!window.WebGL2RenderingContext) throw new Error('WebGL2 is not available');
+    renderer = new Renderer(canvas, await load(), roseLook(readColor(CONFIG.FLOWER_COLOR)));
   } catch (error) {
     renderer = null;
     showFallback(error);
   }
-  listen();
+  loaded = true;
+  document.body.classList.add('ready');
   layout();
   play();
-  window.started = true;   // see the safety net in index.html
 }
 
 start();
