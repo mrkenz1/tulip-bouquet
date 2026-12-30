@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Romantic Lover</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230c0a10'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%236a58bd'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23f7dc52'/%3E%3C/svg%3E">
+<meta name="description" content="Пянзан дээрх бяцхан хайрын түүх. whoimei_">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Romantic Lover">
+<meta property="og:description" content="Пянзан дээрх бяцхан хайрын түүх. whoimei_">
+<meta property="og:url" content="https://mrkenz1.github.io/tulip-bouquet/romantic-lover/">
+<meta property="og:image" content="https://mrkenz1.github.io/tulip-bouquet/romantic-lover/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#140b20">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=JetBrains+Mono:wght@800&display=swap">
+<style>
+:root{color-scheme:dark;--room:#140b20;--ink:#fbeedd;--soft:#c9b3d6;--pink:#ff5f9e;--gold:#f3bd42}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 18%,#43175a 0,#24103a 45%,var(--room) 80%);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+#stage{position:relative;height:min(100dvh,177.78vw);aspect-ratio:9/16;max-width:100vw;background:#0b0710;overflow:hidden}
+@media(min-width:620px){#stage{height:min(96dvh,177.78vw);border-radius:18px;box-shadow:0 24px 90px #0009}}
+video{width:100%;height:100%;object-fit:cover;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:16px;width:100%;padding:0 20px 9%;text-align:center;background:linear-gradient(#0b071000 40%,#0b0710d9 72%,#0b0710)}
+#label{width:clamp(92px,26%,132px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#0000 0 63%,#f7dc52 63.5% 65%,#0000 65.5%),radial-gradient(circle,#6a58bd 0 34%,#8f7fd8 34.5% 35.5%,#5a49a8 36% 100%);background-size:100% 100%;box-shadow:0 0 0 clamp(8px,2.4vmin,13px) #0c0a10,0 0 60px #ff5f9e99;transition:transform .2s}
+#cover:hover #label{transform:scale(1.05)}
+#label svg{width:38%;height:38%;margin-left:7%;fill:#f7dc52}
+h1{margin:0;font:800 clamp(27px,8.4vmin,40px)/1.05 "JetBrains Mono",ui-monospace,monospace;letter-spacing:-.03em}
+#by{margin:-6px 0 0;color:var(--soft);font-size:15px}#by b{font:800 15px "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+#say{margin:0;color:var(--soft);min-height:1.5em}
+#bar{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:6px;padding:22px 10px 8px;background:linear-gradient(#0b071000,#0b0710e6 55%)}
+#bar button{width:44px;height:44px;flex:none;display:grid;place-items:center}
+#bar svg{width:22px;height:22px;fill:var(--ink)}
+#seek{flex:1;height:44px;margin:0;background:none;appearance:none;-webkit-appearance:none;cursor:pointer;--p:0%}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pink) var(--p),#ffffff3d var(--p))}
+#seek::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pink) var(--p),#ffffff3d var(--p))}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--ink)}
+#seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--ink)}
+#time{font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft);flex:none}
+@media(prefers-reduced-motion:reduce){#label{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <video id="v" src="romantic_lover.mp4" poster="poster.jpg" playsinline preload="auto" aria-label="Romantic Lover, 1 минут 26 секундийн хөдөлгөөнт бичлэг"></video>
+  <div id="bar" hidden>
+    <button id="pp" aria-label="Зогсоох"><svg viewBox="0 0 24 24"><path id="ppi" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Бичлэгийн байрлал">
+    <span id="time">0:00</span>
+    <button id="mu" aria-label="Дууг хаах"><svg viewBox="0 0 24 24"><path id="mui" d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 0 1 0 8zM16 3.5v2.2a7 7 0 0 1 0 12.6v2.2a9 9 0 0 0 0-17z"/></svg></button>
+  </div>
+  <button id="cover">
+    <span id="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="cvi" d="M5 2.5v19L22 12z"/></svg></span>
+    <h1>Romantic Lover</h1>
+    <p id="by"><b>whoimei_</b> · Дуу: Eyedress</p>
+    <p id="say" role="status">Дарж тоглуулаарай</p>
+  </button>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id), v = $('v'), say = $('say');
+const PLAY = 'M5 2.5v19L22 12z', PAUSE = 'M6 4h4v16H6zM14 4h4v16h-4z', AGAIN = 'M12 4V0l7 6-7 6V8a5.5 5.5 0 1 0 5.5 5.5H21.500A9.500 9.500 0 1 1 12 4z';
+const ON = $('mui').getAttribute('d'), OFF = 'M3 9v6h4l6 5V4L7 9zM16 9l1.400-1.400L20 10.200l2.600-2.600L24 9l-2.600 2.600L24 14.200l-1.400 1.400L20 13l-2.600 2.600L16 14.200l2.600-2.600z';
+let blob = false, want = false;
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+// Some browsers will not stream the file; then it is fetched whole, with the progress shown.
+async function whole() {
+  if (blob) return; blob = true;
+  try {
+    const r = await fetch('romantic_lover.mp4'); if (!r.ok) throw 0;
+    const total = +r.headers.get('content-length') || TOTAL, rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; say.textContent = 'Ачаалж байна: ' + Math.min(99, Math.round(got / total * 100)) + '%'; }
+    v.src = URL.createObjectURL(new Blob(parts, { type: 'video/mp4' }));
+    say.textContent = 'Дарж тоглуулаарай'; if (want) go();
+  } catch { say.textContent = 'Бичлэг ачаалагдсангүй. Хуудсаа дахин нээнэ үү.'; }
+}
+const TOTAL = 31496703;
+async function go() {
+  want = true;
+  if (v.ended) v.currentTime = 0;
+  if (v.readyState < 2 && !blob) say.textContent = 'Ачаалж байна…';
+  try { await v.play(); } catch (e) { if (e.name === 'NotAllowedError') say.textContent = 'Бэлэн боллоо. Дахин нэг дараарай'; else if (e.name === 'NotSupportedError') whole(); }
+}
+v.addEventListener('error', whole);
+$('cover').addEventListener('click', go);
+v.addEventListener('playing', () => { $('cover').hidden = true; $('bar').hidden = false; });
+v.addEventListener('play', () => { $('ppi').setAttribute('d', PAUSE); $('pp').ariaLabel = 'Зогсоох'; });
+v.addEventListener('pause', () => { $('ppi').setAttribute('d', PLAY); $('pp').ariaLabel = 'Тоглуулах'; });
+v.addEventListener('ended', () => { $('cover').hidden = false; $('bar').hidden = true; $('cvi').setAttribute('d', AGAIN); say.textContent = 'Дахин үзэх үү?'; });
+const toggle = () => v.paused ? go() : v.pause();
+$('pp').addEventListener('click', toggle); v.addEventListener('click', toggle);
+v.addEventListener('timeupdate', () => { if (!v.duration) return; const p = v.currentTime / v.duration; $('seek').value = p * 1000; $('seek').style.setProperty('--p', p * 100 + '%'); $('time').textContent = fmt(v.currentTime); });
+$('seek').addEventListener('input', e => { if (v.duration) v.currentTime = e.target.value / 1000 * v.duration; });
+$('mu').addEventListener('click', () => { v.muted = !v.muted; $('mui').setAttribute('d', v.muted ? OFF : ON); $('mu').ariaLabel = v.muted ? 'Дууг нээх' : 'Дууг хаах'; });
+addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); toggle(); } });
+}
+</script>
+</body>
+</html>
