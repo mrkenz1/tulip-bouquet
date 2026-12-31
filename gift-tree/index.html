@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/great-vibes-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=2">
 </head>
 <body>
   <main>
@@ -51,7 +51,7 @@
     window.modern = true;
     // GitHub Pages lets phones keep files for 10 minutes. Ask for newer ones
     // first, so a changed text shows up on the next visit.
-    const files = ['config', 'main', 'gl', 'tree', 'forest', 'box', 'surprises', 'shaders', 'music'];
+    const files = ['config', 'main', 'gl', 'tree', 'forest', 'box', 'surprises', 'shaders', 'music', 'song'];
     Promise.allSettled(files.map((name) => fetch(`./src/${name}.js`, { cache: 'no-cache' })))
       .then(() => import('./src/main.js'))
       .catch((error) => { console.error(error); showStill(); });

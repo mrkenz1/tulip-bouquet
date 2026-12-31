@@ -54,6 +54,16 @@ h1 {
 .ready h1 { -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 2.2s cubic-bezier(0.4, 0, 0.3, 1), -webkit-mask-position 2.2s cubic-bezier(0.4, 0, 0.3, 1); }
 .ready.inside header { opacity: 0; }
 
+/* First tap: the whole screen is the button, the words sit under the glow */
+#start {
+  position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding-top: min(calc(var(--floor, 84%) - 26px), calc(100dvh - 78px)); font-size: 24px; animation: appear 1.2s 0.3s both;
+}
+#start small { font-size: 16px; color: var(--frost); }
+#start:focus-visible { outline-offset: -8px; }
+@keyframes appear { from { opacity: 0; } }
+.waiting #sound { visibility: hidden; }
+
 #gifts button { position: absolute; }
 #hint {
   position: absolute; left: 0; right: 0; margin: 0; text-align: center; pointer-events: none;
@@ -100,4 +110,5 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
   *, .ready h1 { transition-duration: 0.01s !important; }
+  #start { padding-top: min(calc(var(--floor, 84%) + 6px), calc(100dvh - 62px)); font-size: 21px; gap: 0; }
 }

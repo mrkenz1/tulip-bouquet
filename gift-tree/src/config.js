@@ -12,8 +12,8 @@ export const CONFIG = {
 
   // Words for each gift, shown when it opens. \n = new line, '' = no words.
   MESSAGES: {
-    flowers: 'Чамд цэцэг.\nЭнэ хэзээ ч хувхайрахгүй.',
-    heart: 'Дулаан сэтгэл минь\nүргэлж чамтай хамт.',
+    flowers: 'Өвлийн дундаас\nчамдаа хавар илгээлээ.',
+    heart: 'Чи бол миний\nхамгийн үнэтэй бэлэг.',
     globe: 'Гарт багтах жижигхэн өвөл.\nДарвал цас бударна.',
     fireworks: 'Ирэх жил чинь\nгэрэл гэгээтэй байг.',
     lights: 'Нэг хүсэл бодоод\nмодоо дараарай.',
@@ -23,6 +23,13 @@ export const CONFIG = {
   HINT: 'Бэлгээ дарж нээгээрэй',
   ALL_OPENED: 'Бүх бэлгээ нээлээ',
 
-  // Music box that plays while gifts open (true / false).
+  // Sound on or off (true / false).
   MUSIC: true,
+
+  // Song that starts together with the tree. Phones only allow sound after a
+  // tap, so the page first waits for one. '' = no song, a small music box
+  // plays while gifts open instead.
+  SONG: './assets/song.m4a',
+  SONG_NAME: 'Дуу: Sia, Snowman',
+  START: 'Дарж эхлүүлээрэй',
 };

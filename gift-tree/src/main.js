@@ -9,11 +9,13 @@ import { GIFTS, Mesh, addGift } from './box.js';
 import { SURPRISES, LAYOUT, confetti } from './surprises.js';
 import * as shaders from './shaders.js';
 import { MusicBox } from './music.js';
+import { Song } from './song.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const music = new MusicBox(CONFIG.MUSIC);
+const song = CONFIG.MUSIC && CONFIG.SONG ? new Song(CONFIG.SONG) : null;
+const music = new MusicBox(CONFIG.MUSIC && !song);
 
 // ---- Words ------------------------------------------------------------------
 const NAMES = { flowers: 'Улаан бэлэг', heart: 'Цагаан бэлэг', globe: 'Ногоон бэлэг', fireworks: 'Хөх бэлэг', lights: 'Ягаан бэлэг' };
@@ -53,7 +55,7 @@ const GIFT_AT = 4.6;      // seconds into the intro when gifts land
 const INTRO_END = 7;
 const state = {
   time: 0, intro: still ? 99 : 0, spin: 0.3, spinSpeed: 0.16,
-  mode: 'intro',          // intro, tree, open, closing
+  mode: song ? 'gate' : 'intro', // gate, intro, tree, open, closing
   gift: 0, zoom: 0, stageT: 0, stageFade: 0, stageYaw: 0,
   tap: 99, tapAt: [0, 0, 0], snowFall: 0, swirl: 0, shake: 0, flare: 0,
   opened: GIFTS.map(() => false), openness: GIFTS.map(() => 0), wiggle: GIFTS.map(() => 0),
@@ -96,7 +98,7 @@ function resize() {
   const sHigh = tall ? 6.4 : 5.9;
   const sDist = Math.max(sHigh / 2, sWide / 2 / aspect) / Math.tan(sfov / 2);
   const sSeen = 2 * sDist * Math.tan(sfov / 2);
-  const sLook = sSeen * (0.5 - (tall ? clamp(0.2 + 115 / H, 0.32, 0.4) : 0.25));
+  const sLook = sSeen * (0.5 - (tall ? clamp(0.2 + 128 / H, 0.33, 0.42) : 0.25));
   stage = { fov: sfov, dist: sDist, seen: sSeen };
   stage.vp = multiply(perspective(sfov, aspect, 0.3, 60), lookAt([0, sLook + sDist * 0.36, sDist * 0.93], [0, sLook, 0]));
   stage.look = sLook;
@@ -294,6 +296,39 @@ function ready() {
   state.nextNudge = state.time + 2.2;
 }
 
+// The first tap starts the song, and the tree grows with it.
+function begin() {
+  if (state.mode !== 'gate') return;
+  state.mode = 'intro';
+  if (!still) state.intro = 0.75;
+  document.body.classList.remove('waiting');
+  $('gifts').inert = false;
+  start.remove();
+  if (still) ready();
+}
+let start = null;
+if (song) {
+  start = document.createElement('button');
+  start.id = 'start';
+  start.type = 'button';
+  const call = document.createElement('span');
+  call.textContent = CONFIG.START;
+  const name = document.createElement('small');
+  name.textContent = CONFIG.SONG_NAME;
+  start.append(call, name);
+  document.querySelector('main').append(start);
+  document.body.classList.add('waiting');
+  $('gifts').inert = true;
+  // Without the song the music box takes over, so the page is never silent.
+  const useBox = () => { if (song.on) music.on = true; };
+  start.addEventListener('click', () => {
+    song.play().catch(useBox);
+    begin();
+  });
+  // Some browsers allow sound right away. Then no tap is needed.
+  song.play().then(begin).catch(() => {});
+}
+
 function openGift(i) {
   if (state.mode === 'intro') { state.intro = Math.max(state.intro, INTRO_END); ready(); }
   if (state.mode !== 'tree') return;
@@ -351,7 +386,7 @@ buttons.forEach((b, i) => {
 $('back').addEventListener('click', closeGift);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGift(); });
 $('sound').addEventListener('click', () => {
-  const on = music.toggle();
+  const on = song && !music.on && song.started ? song.toggle() : music.toggle();
   $('sound').setAttribute('aria-pressed', String(on));
   $('sound').setAttribute('aria-label', on ? 'Хөгжмийг хаах' : 'Хөгжмийг нээх');
 });
@@ -403,7 +438,9 @@ function frame(now) {
   if (slow > 45 && quality > 0.5) { quality *= 0.78; slow = -40; resize(); }
 
   s.time += dt;
-  s.intro += dt;
+  // While waiting, light dust breathes in and out of the snow
+  if (s.mode === 'gate') s.intro = still ? 99 : 0.98 + 0.27 * Math.sin(s.time * 1.1 - 1.2);
+  else s.intro += dt;
   if (s.mode === 'intro' && s.intro > INTRO_END - 0.8) ready();
   s.spinSpeed = mix(s.spinSpeed, still ? 0 : 0.16, 1 - Math.exp(-dt * 1.6));
   if (!grab) s.spin += s.spinSpeed * dt;
@@ -449,5 +486,5 @@ addEventListener('resize', () => { clearTimeout(waiting); waiting = setTimeout(r
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
 resize();
 document.fonts?.ready.then(resize);
-if (still) ready();
+if (still && !song) ready();
 requestAnimationFrame((t) => { before = t; frame(t); });
