@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Шинэ жилийн мод</title>
+  <meta name="description" content="Модны доор бэлэг байна.">
+  <meta name="theme-color" content="#0c0f26">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Модны доор бэлэг байна">
+  <meta property="og:image" content="https://mrkenz1.github.io/tulip-bouquet/gift-tree/assets/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./assets/fonts/great-vibes-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <canvas id="view" role="img" aria-label="Шөнийн ойд гэрэлтэх гацуур мод, доор нь таван бэлэг"></canvas>
+    <header>
+      <h1 id="title"></h1>
+      <p id="to" hidden></p>
+    </header>
+    <div id="gifts" role="group" aria-label="Модны доорх бэлгүүд"></div>
+    <p id="hint" role="status"></p>
+    <section id="opened" aria-label="Нээгдсэн бэлэг" hidden>
+      <p id="message" aria-live="polite"></p>
+      <button id="back" type="button">Мод руу буцах</button>
+    </section>
+    <button id="sound" type="button" aria-label="Хөгжмийг хаах">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="off" d="M3.5 3.5l17 17"/></svg>
+    </button>
+  </main>
+  <noscript><img class="plain" src="./assets/fallback.jpg" alt="Гэрэлтэх гацуур мод, доор нь таван бэлэг"></noscript>
+  <script>
+    // Phones without WebGL2 get a still picture instead of a blank page.
+    function showStill() {
+      if (document.querySelector('.plain')) return;
+      var image = new Image();
+      image.className = 'plain';
+      image.src = './assets/fallback.jpg';
+      image.alt = 'Гэрэлтэх гацуур мод, доор нь таван бэлэг';
+      document.body.appendChild(image);
+      document.body.classList.add('still');
+    }
+    window.addEventListener('load', function () {
+      setTimeout(function () { if (!window.modern) showStill(); }, 1500);
+    });
+  </script>
+  <script type="module">
+    window.modern = true;
+    // GitHub Pages lets phones keep files for 10 minutes. Ask for newer ones
+    // first, so a changed text shows up on the next visit.
+    const files = ['config', 'main', 'gl', 'tree', 'forest', 'box', 'surprises', 'shaders', 'music'];
+    Promise.allSettled(files.map((name) => fetch(`./src/${name}.js`, { cache: 'no-cache' })))
+      .then(() => import('./src/main.js'))
+      .catch((error) => { console.error(error); showStill(); });
+  </script>
+</body>
+</html>

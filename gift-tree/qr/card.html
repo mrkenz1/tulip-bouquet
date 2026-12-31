@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Хэвлэх карт</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <style>
+    /* Print-ready A6 card (105 x 148 mm). Print at 100% scale, no margins. */
+    @page { size: 105mm 148mm; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #d9dbe6; }
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .card { position: relative; width: 105mm; height: 148mm; overflow: hidden; background: #0d1322 url("./art.jpg") center / cover no-repeat; }
+    /* The code is one more present under the tree */
+    .gift { position: absolute; left: 50%; bottom: 7mm; width: 48mm; height: 48mm; margin-left: -24mm; background: #fff; border: 1.6mm solid #b3121f; border-radius: 1.2mm; }
+    .gift img { display: block; width: 100%; height: 100%; }
+    .bow { position: absolute; left: 50%; bottom: calc(7mm + 47.2mm); width: 25mm; margin-left: -12.5mm; }
+    @media print { html, body { background: none; } body { display: block; min-height: 0; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <svg class="bow" viewBox="0 0 100 46" fill="none" stroke="#f0b04a" stroke-width="8" stroke-linejoin="round" aria-hidden="true">
+      <path d="M50 40C38 18 12-2 8 14s24 24 42 26C62 18 88-2 92 14S68 38 50 40z"/>
+      <circle cx="50" cy="39" r="3.5" fill="#f0b04a"/>
+    </svg>
+    <div class="gift"><img src="./qr.svg" alt="QR код: mrkenz1.github.io/tulip-bouquet/gift-tree"></div>
+  </main>
+</body>
+</html>

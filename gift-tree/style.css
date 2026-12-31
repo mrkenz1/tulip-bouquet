@@ -1,0 +1,103 @@
+/* Fonts are stored here, nothing is loaded from other sites. Both are SIL OFL. */
+@font-face { font-family: "Great Vibes"; src: url("./assets/fonts/great-vibes-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Great Vibes"; src: url("./assets/fonts/great-vibes-cyrillic.woff2") format("woff2"); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Great Vibes"; src: url("./assets/fonts/great-vibes-cyrillic-ext.woff2") format("woff2"); font-display: swap; unicode-range: U+0460-048F, U+0492-04AF, U+04B2-052F; }
+@font-face { font-family: Alegreya; src: url("./assets/fonts/alegreya-latin.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Alegreya; src: url("./assets/fonts/alegreya-cyrillic.woff2") format("woff2"); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Alegreya; src: url("./assets/fonts/alegreya-cyrillic-ext.woff2") format("woff2"); font-display: swap; unicode-range: U+0460-048F, U+0492-04AF, U+04B2-052F; }
+
+:root {
+  color-scheme: dark;
+  --night: #0c0f26;
+  --candle: #ffe9c4;
+  --gold: #f6b84a;
+  --frost: #cdd5ee;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--night);
+  color: var(--candle);
+  font: 500 19px/1.4 Alegreya, Georgia, serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+main { position: fixed; inset: 0; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+
+button {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+
+/* Greeting sits in the sky, just above the star */
+header {
+  position: absolute; left: 0; right: 0; padding: 0 16px;
+  bottom: calc(100% - var(--star, 24%) + 10px);
+  text-align: center; pointer-events: none;
+  opacity: 0; transition: opacity 0.5s;
+}
+h1 {
+  margin: 0; padding: 0.15em 0.2em;
+  font: 400 clamp(38px, 11.6vw, 64px)/1.12 "Great Vibes", "Snell Roundhand", cursive;
+  text-shadow: 0 0 22px rgb(255 190 110 / 0.45);
+  -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 100% 0 / 230% 100% no-repeat;
+}
+#to { margin: 0; font-size: 21px; color: var(--frost); }
+.ready header { opacity: 1; }
+.ready h1 { -webkit-mask-position: 0 0; mask-position: 0 0; transition: mask-position 2.2s cubic-bezier(0.4, 0, 0.3, 1), -webkit-mask-position 2.2s cubic-bezier(0.4, 0, 0.3, 1); }
+.ready.inside header { opacity: 0; }
+
+#gifts button { position: absolute; }
+#hint {
+  position: absolute; left: 0; right: 0; margin: 0; text-align: center; pointer-events: none;
+  top: min(calc(var(--floor, 84%) + 18px), calc(100% - 52px - env(safe-area-inset-bottom)));
+  color: var(--frost); opacity: 0; transition: opacity 0.6s;
+}
+.ready #hint.on { opacity: 1; }
+.ready.inside #hint.on { opacity: 0; transition-duration: 0.3s; }
+
+#opened {
+  position: absolute; left: 0; right: 0; bottom: max(30px, calc(env(safe-area-inset-bottom) + 18px));
+  display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 0 28px;
+  text-align: center; opacity: 0; transition: opacity 0.35s; pointer-events: none;
+}
+#opened.on { opacity: 1; transition-duration: 0.9s; }
+#opened.on #back { pointer-events: auto; }
+#message { margin: 0; max-width: 19em; font-size: clamp(22px, 5.9vw, 27px); line-height: 1.32; text-wrap: balance; white-space: pre-line; }
+#message:empty { display: none; }
+#back {
+  min-height: 48px; padding: 0 24px; border-radius: 24px;
+  border: 1px solid rgb(246 184 74 / 0.55); color: var(--candle); background: rgb(12 15 38 / 0.55);
+  transition: background 0.2s;
+}
+#back:hover { background: rgb(246 184 74 / 0.22); }
+#back:focus-visible { border-radius: 24px; }
+
+#sound { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); right: 8px; width: 48px; height: 48px; display: grid; place-items: center; }
+#sound svg { width: 24px; height: 24px; fill: none; stroke: var(--frost); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#sound .off { opacity: 0; }
+#sound[aria-pressed="false"] .off { opacity: 1; }
+
+/* Wide screens: words move beside the tree */
+@media (min-aspect-ratio: 9/10) {
+  header, #opened { left: 64%; right: 3%; }
+  header { bottom: auto; top: 50%; transform: translateY(-62%); }
+  h1 { font-size: clamp(34px, 5.4vw, 88px); }
+  #hint { top: min(calc(var(--floor, 84%) + 6px), calc(100% - 46px)); }
+  #opened { bottom: auto; top: 50%; transform: translateY(-50%); padding: 0; }
+  #message { font-size: clamp(19px, 2vw, 28px); }
+}
+
+.plain { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.still main { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, .ready h1 { transition-duration: 0.01s !important; }
+}
