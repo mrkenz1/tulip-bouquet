@@ -315,7 +315,8 @@ if (song) {
   call.textContent = CONFIG.START;
   const name = document.createElement('small');
   name.textContent = CONFIG.SONG_NAME;
-  start.append(call, name);
+  start.append(call);
+  if (CONFIG.SONG_NAME) start.append(name);
   document.querySelector('main').append(start);
   document.body.classList.add('waiting');
   $('gifts').inert = true;

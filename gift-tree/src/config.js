@@ -30,6 +30,6 @@ export const CONFIG = {
   // tap, so the page first waits for one. '' = no song, a small music box
   // plays while gifts open instead.
   SONG: './assets/song.m4a',
-  SONG_NAME: 'Дуу: Sia, Snowman',
+  SONG_NAME: '', // small line on the start screen, '' = hidden
   START: 'Дарж эхлүүлээрэй',
 };
