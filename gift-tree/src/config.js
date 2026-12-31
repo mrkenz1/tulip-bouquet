@@ -12,8 +12,8 @@ export const CONFIG = {
 
   // Words for each gift, shown when it opens. \n = new line, '' = no words.
   MESSAGES: {
-    flowers: 'Өвлийн дундаас\nчамдаа хавар илгээлээ.',
-    heart: 'Чи бол миний\nхамгийн үнэтэй бэлэг.',
+    flowers: '',
+    heart: '',
     globe: 'Гарт багтах жижигхэн өвөл.\nДарвал цас бударна.',
     fireworks: 'Ирэх жил чинь\nгэрэл гэгээтэй байг.',
     lights: 'Нэг хүсэл бодоод\nмодоо дараарай.',
