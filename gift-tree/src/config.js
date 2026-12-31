@@ -5,7 +5,7 @@ export const CONFIG = {
   TITLE: 'Шинэ жилийн мэнд',
 
   // Who the tree is for, shown under the greeting. '' = hidden.
-  TO: '',
+  TO: 'Зэвүүн бацаанд зориулав',
 
   // Number that lights up inside the blue gift.
   YEAR: '2027',
